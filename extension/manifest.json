@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Hours Left for Keka (Unofficial)",
   "short_name": "Hours Left",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "See hours left today and this month, and how long to work each day to reach your average. Uses your own Keka attendance.",
   "minimum_chrome_version": "111",
   "permissions": [

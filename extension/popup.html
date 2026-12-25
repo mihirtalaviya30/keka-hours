@@ -62,6 +62,7 @@
     </section>
     <section id="tabMonth" role="tabpanel">
       <dl class="pair"><div><dt>Worked</dt><dd id="monthWorked"></dd></div><div><dt>Target</dt><dd id="monthTarget"></dd></div><div><dt>Days left</dt><dd id="daysLeft"></dd></div><div><dt>Average so far</dt><dd id="average"></dd></div><div><dt id="endLabel"></dt><dd id="endAverage"></dd></div><div><dt>Best day</dt><dd id="best"></dd></div></dl>
+      <div id="tea"><div class="teaTop"><span>Tea breaks this month</span><strong id="teaTotal"></strong></div><p id="teaInfo"></p><details id="teaMore"><summary>See each break</summary><ul id="teaList"></ul></details></div>
       <div id="chart"><h2>Last 7 days</h2><div id="bars"></div></div>
       <button id="csv">Download this month (CSV)</button>
     </section>
@@ -112,6 +113,10 @@
   <label>Monthly target is <select name="monthMode"><option value="average">Hours per day × working days</option><option value="fixed">A fixed number</option></select></label>
   <div class="line" data-if="monthMode=fixed"><span>Hours per month</span><span class="time hm" data-hm="monthFixedHours"><input data-part="h" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Hours per month, hours">h <input data-part="m" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Hours per month, minutes">m</span></div>
   <div class="line"><span>Extra hours carried in</span><span class="time hm" data-hm="carryHours"><input data-part="h" inputmode="text" maxlength="4" autocomplete="off" aria-label="Extra hours carried in, hours">h <input data-part="m" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Extra hours carried in, minutes">m</span></div>
+  <h2>Tea breaks</h2>
+  <label>Starting from <input name="teaFrom" type="time"></label>
+  <label>Until <input name="teaTo" type="time"></label>
+  <label>Longer than (min) <input name="teaMinutes" type="number" min="0" max="180"></label>
   <h2>Display and updates</h2>
   <label>Time format <select name="timeFormat"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
   <label>Show seconds <input name="showSeconds" type="checkbox"></label>

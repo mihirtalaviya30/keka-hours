@@ -28,6 +28,9 @@ export const DEFAULTS = {
   notifyBefore: true,
   notifyBeforeMin: 10,
   notifyDone: true,
+  teaFrom: '15:00',
+  teaTo: '18:00',
+  teaMinutes: 15,
 };
 
 const pad = n => String(n).padStart(2, '0');
@@ -234,6 +237,35 @@ export function whatIf(r, now, time, breakMin = 0) {
     at: t, passed: false, worked, diff: worked - day.target, restDays, short,
     needed: restDays ? Math.max(0, Math.ceil(short / restDays - 1e-6)) : null,
     average: month.units ? total / month.units : null,
+  };
+}
+
+/**
+ * Tea breaks in the month of r: a break (out, then in again) longer than teaMinutes that starts in the tea window.
+ * The last punch-out of a day is not a break, because nobody clocked back in after it.
+ */
+export function teaBreaks(days, r) {
+  const s = r.settings, toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const from = toMin(s.teaFrom), to = toMin(s.teaTo), list = [];
+  let punches = false, worked = false;
+  for (const d of days || []) {
+    if (!d.date.startsWith(r.today.slice(0, 7)) || d.date > r.today) continue;
+    if (d.eff > 0 || d.gross > 0) worked = true;
+    if (d.pairs.length) punches = true;
+    const spans = [...d.pairs, ...(d.openIn ? [[d.openIn, Infinity]] : [])].sort((a, b) => a[0] - b[0]);
+    let out = null;
+    for (const [i, o] of spans) {
+      if (out != null && i > out) {
+        const at = new Date(out), m = at.getHours() * 60 + at.getMinutes(), length = mins(i - out);
+        if ((from <= to ? m >= from && m <= to : m >= from || m <= to) && length > s.teaMinutes) list.push({ date: d.date, from: out, to: i, length });
+      }
+      out = Math.max(out ?? 0, o);
+    }
+  }
+  list.sort((a, b) => a.from - b.from);
+  return {
+    list, total: list.reduce((x, b) => x + b.length, 0), days: new Set(list.map(b => b.date)).size,
+    unknown: worked && !punches, // Keka sent hours but no punch times
   };
 }
 

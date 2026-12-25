@@ -28,6 +28,7 @@ Download the new installer zip, extract it and double-click **Install.bat** agai
 - Month calendar with leave, holidays and missing punches, which you can correct
 - Reminders before you finish and when your day is complete
 - Four designs, twelve colours or your own, light or dark
+- Total tea break time for the month, with each break listed
 - Month download as CSV
 
 ## Privacy
