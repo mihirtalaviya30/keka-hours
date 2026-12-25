@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hours Left for Keka</title><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header>
+  <span id="status"><i id="dot"></i><span id="statusText"></span></span>
+  <button class="icon" id="reload" title="Update from Keka now" aria-label="Update from Keka now"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
+  <button class="icon" id="palette" title="Change design" aria-label="Change design" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></button>
+  <button class="icon" id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+
+<section id="looks" hidden aria-label="Design">
+  <div class="designs" role="group" aria-label="Design"><button data-design="rings"><svg viewBox="0 0 64 44" aria-hidden="true"><circle cx="19" cy="17" r="9"/><circle cx="45" cy="17" r="9"/><path class="f" d="M10 33h44v5H10z"/></svg>Rings</button><button data-design="tiles"><svg viewBox="0 0 64 44" aria-hidden="true"><path class="f" d="M7 6h24v16H7z"/><path d="M35 6h22v16H35zM7 26h24v13H7z"/><path class="f" d="M37 39v-7h4v7zM44 39V28h4v11zM51 39v-9h4v9z"/></svg>Tiles</button><button data-design="focus"><svg viewBox="0 0 64 44" aria-hidden="true"><path class="f" d="M8 9h32v10H8z"/><path d="M8 27h48"/><path class="w" d="M8 27h22"/><path d="M8 36h28"/></svg>Focus</button><button data-design="classic"><svg viewBox="0 0 64 44" aria-hidden="true"><path class="f" d="M4 4h56v19H4z"/><path d="M32 7v13M8 30h48M8 37h48"/></svg>Classic</button></div>
+  <div id="colors" role="group" aria-label="Colour"></div>
+  <div class="tune"><span id="colorName"></span>
+  <div class="seg" id="themes" role="group" aria-label="Theme"><button data-theme="light">Light</button><button data-theme="dark">Dark</button><button data-theme="system">Auto</button></div></div>
+</section>
+
+<main id="home">
+  <p id="notice" hidden><span id="noticeText"></span> <button class="link" id="openKeka">Open Keka</button></p>
+
+  <section id="empty" hidden>
+    <h1>Connect to your Keka</h1>
+    <div id="ask">
+      <p>To work out your hours, this extension reads your attendance from Keka: dates, punch times, hours, holidays and leave. It uses the Keka session you are already signed in to.</p>
+      <p>Everything stays in this browser. Nothing is sent to the developer or anyone else.</p>
+      <button class="primary" id="agree">Agree and connect</button>
+    </div>
+    <div id="waiting">
+      <p>Open Keka and sign in as usual. Your hours show up here a few seconds later.</p>
+      <button class="primary" id="connect">Open Keka</button>
+    </div>
+    <p class="hint">Not affiliated with or endorsed by Keka.</p>
+  </section>
+
+  <div id="numbers" hidden>
+    <div class="lead">
+      <section class="day">
+        <h2>Today</h2>
+        <div class="gauge" id="dayRing"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle class="arc" cx="60" cy="60" r="53" pathLength="100"/></svg><p class="big" id="dayLeft"></p><p class="tail" id="dayTail"></p></div>
+        <div class="bar" id="dayBar" role="progressbar" aria-label="Today's progress" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p class="from" id="trackIn"></p><p class="ask" id="leaveLabel"></p><p class="answer" id="leave"></p>
+      </section>
+      <section class="mon">
+        <h2 id="monthName"></h2>
+        <div class="gauge" id="monthRing"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="53"/><circle class="arc" cx="60" cy="60" r="53" pathLength="100"/></svg><p class="big" id="monthLeft"></p><p class="tail" id="monthTail"></p></div>
+        <div class="bar" id="monthBar" role="progressbar" aria-label="Month progress" aria-valuemin="0" aria-valuemax="100"><i></i><u id="due" title="Where the month should be by now"></u></div>
+        <p class="ask" id="paceLabel"></p><p class="answer" id="pace"></p>
+      </section>
+    </div>
+    <section id="plan"><p id="planMain"></p><p id="planSub"></p></section>
+    <section id="chart"><h2>Last 7 days</h2><div id="bars"></div></section>
+    <div id="tabs" role="tablist"><button role="tab" data-tab="today" aria-controls="tabToday">Today</button><button role="tab" data-tab="month" aria-controls="tabMonth">Month</button><button role="tab" data-tab="calendar" aria-controls="calendar">Calendar</button></div>
+    <section id="tabToday" role="tabpanel">
+      <div class="when"><label for="planTime">If I leave at</label><input type="time" id="planTime"><button class="chip" id="chipDay"></button><button class="chip" id="chipPace"></button></div>
+      <p id="wMain"></p><p id="wDiff"></p><p id="wRest"></p>
+      <div class="opts"><label>Break still to take <input id="planBreak" inputmode="numeric" maxlength="3" autocomplete="off"> min</label><label><input type="checkbox" id="planRemind"> <span id="remindLabel"></span></label></div>
+      <dl class="pair"><div><dt>Worked</dt><dd id="dayWorked"></dd></div><div><dt>Clocked in</dt><dd id="dayIn"></dd></div><div><dt>Break</dt><dd id="dayBreak"></dd></div><div><dt>Target <button class="link" id="targetReset" title="Go back to the target from Settings" hidden>Reset</button></dt><dd class="time" id="target"><input id="targetH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, hours">h <input id="targetM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, minutes">m</dd></div></dl>
+    </section>
+    <section id="tabMonth" role="tabpanel">
+      <dl><div><dt>Worked</dt><dd id="monthWorked"></dd></div><div><dt>Target</dt><dd id="monthTarget"></dd></div><div><dt>Working days left</dt><dd id="daysLeft"></dd></div><div><dt>Daily average so far</dt><dd id="average"></dd></div><div><dt id="endLabel"></dt><dd id="endAverage"></dd></div><div><dt>Best day</dt><dd id="best"></dd></div></dl>
+      <button id="csv">Download this month (CSV)</button>
+    </section>
+    <section id="calendar" role="tabpanel"><div class="week" id="weekdays" aria-hidden="true"></div><div class="grid" id="grid"></div><p id="calHint"></p></section>
+  </div>
+</main>
+
+<form id="editor" hidden>
+  <h2 id="edTitle"></h2>
+  <label>Count this day as
+    <select name="type"><option value="">What Keka says</option><option value="work">Full working day</option><option value="half">Half day</option><option value="leave">Leave</option><option value="off">Holiday or day off</option></select></label>
+  <label data-for="past">Hours worked <span class="in"><input name="hours" type="number" min="0" max="24" step="any" placeholder="From Keka"></span></label>
+  <label data-for="today">Clocked in at <span class="in"><input name="start" type="time"></span></label>
+  <label data-for="today">Break taken, in minutes <span class="in"><input name="breakMin" type="number" min="0" max="600" placeholder="0"></span></label>
+  <p class="hint" data-for="today">Set a clock-in time only if Keka is missing your punch. It replaces today's Keka punches.</p>
+  <div class="actions"><button class="primary" type="submit">Save day</button><button type="button" id="edCancel">Cancel</button><button type="button" class="link" id="edReset">Use Keka's values</button></div>
+</form>
+
+<form id="settings" hidden>
+  <h2>Daily hours</h2>
+  <label>Today's target is <select name="dailyMode"><option value="fixed">The same every day</option><option value="catchup">What the month needs</option></select></label>
+  <label data-if="dailyMode=fixed">Hours per day <input name="dailyHours" type="number" min="0.25" max="24" step="any"></label>
+  <label>Count hours as <select name="countAs"><option value="effective">Effective, without breaks</option><option value="gross">Gross, first in to last out</option></select></label>
+  <label>Deduct a break every day (min) <input name="breakDeductMin" type="number" min="0" max="240"></label>
+
+  <h2>Monthly hours</h2>
+  <label>Monthly target is <select name="monthMode"><option value="average">Average × working days</option><option value="fixed">A fixed number</option></select></label>
+  <label data-if="monthMode=average">Average hours per day <input name="avgHours" type="number" min="0.25" max="24" step="any"></label>
+  <label data-if="monthMode=fixed">Hours per month <input name="monthFixedHours" type="number" min="1" max="744" step="any"></label>
+  <label>Extra hours carried in <input name="carryHours" type="number" min="-200" max="200" step="any"></label>
+  <label>Working days from <select name="workdaysFrom"><option value="keka">Keka's calendar</option><option value="custom">The days I pick</option></select></label>
+  <fieldset><legend id="wdLegend"></legend><div id="wd"></div></fieldset>
+  <label>Leave lowers the target <input name="leaveReduces" type="checkbox"></label>
+  <label>Count work on days off <input name="countOffDays" type="checkbox"></label>
+
+  <h2>Display</h2>
+  <label>Number on the icon <select name="badge"><option value="today">Hours left today</option><option value="month">Hours left this month</option><option value="pace">Hours needed a day</option><option value="leave">Time I can leave</option><option value="worked">Hours worked today</option><option value="off">Nothing</option></select></label>
+  <label>Design <select name="design"><option value="rings">Rings</option><option value="tiles">Tiles</option><option value="focus">Focus</option><option value="classic">Classic</option></select></label>
+  <label data-if="design=rings|tiles|focus">Colour <select name="color"></select></label>
+  <label data-if="color=custom">Your colour <input name="customColor" type="color"></label>
+  <label>Theme <select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match my computer</option></select></label>
+  <label>Time format <select name="timeFormat"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+  <label>Show seconds <input name="showSeconds" type="checkbox"></label>
+  <label>Show the daily plan <input name="showPlan" type="checkbox"></label>
+  <label>Show the calendar <input name="showCalendar" type="checkbox"></label>
+
+  <h2>Reminders</h2>
+  <label>Before I finish the day <input name="notifyBefore" type="checkbox"></label>
+  <label data-if="notifyBefore=true">Minutes before <input name="notifyBeforeMin" type="number" min="1" max="180"></label>
+  <label>When the day is complete <input name="notifyDone" type="checkbox"></label>
+  <label>If I forget to clock out <input name="notifyLong" type="checkbox"></label>
+  <label data-if="notifyLong=true">After this many hours <input name="longHours" type="number" min="1" max="24" step="any"></label>
+
+  <h2>Updates</h2>
+  <label>Check Keka every (min) <input name="refreshMin" type="number" min="1" max="120"></label>
+  <label>New day starts at <select name="dayStartHour"></select></label>
+  <p class="hint">Before this time, hours still count for the previous day. Useful for late shifts.</p>
+  <div class="actions"><button type="button" id="defaults">Restore default settings</button><button type="button" class="link danger" id="clear">Clear all data</button></div>
+</form>
+<script type="module" src="popup.js"></script>
+</body></html>

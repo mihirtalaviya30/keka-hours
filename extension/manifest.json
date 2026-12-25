@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Hours Left for Keka (Unofficial)",
+  "short_name": "Hours Left",
+  "version": "1.8.0",
+  "description": "See hours left today and this month, and how long to work each day to reach your average. Uses your own Keka attendance.",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.keka.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.keka.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Hours Left for Keka"
+  },
+  "options_ui": {
+    "page": "popup.html?settings",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}
