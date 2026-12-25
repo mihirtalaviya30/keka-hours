@@ -4,19 +4,21 @@ A Chrome extension that shows your Keka hours left today and this month, when yo
 
 ![Rings design](docs/images/rings-blue.png)
 
-## Install
+## Install (Windows)
 
-1. [Download the zip](docs/hours-left-for-keka.zip?raw=true), right-click it and choose **Extract All**. Keep the folder somewhere permanent, like Documents.
-2. In Chrome, open `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose the extracted folder, the one with `manifest.json` inside.
-4. Click the puzzle icon in the toolbar and pin **Hours Left for Keka**.
-5. Click its icon, choose **Agree and connect**, then sign in to Keka as usual.
+1. [Download the installer zip](docs/hours-left-installer.zip?raw=true), right-click it and choose **Extract All**.
+2. Open the extracted folder and double-click **Install.bat**. It copies the files to a permanent folder, opens Chrome and copies what you need to paste.
+3. In Chrome, go to `chrome://extensions` and turn on **Developer mode** (top right).
+4. Click **Load unpacked**, paste the copied folder into the **Folder** box and click **Select Folder**.
+5. Click the extension's icon, choose **Agree and connect**, then sign in to Keka as usual.
 
-It needs Chrome 111 or later on a computer.
+Chrome does not let any program add an extension by itself, so steps 3 and 4 are always needed. Windows may warn you about Install.bat because it is a script from the internet; you can [read it here](installer/Install.bat) first.
+
+**On a Mac, or without the script:** [download only the extension files](docs/hours-left-for-keka.zip?raw=true), extract them to a permanent folder and start from step 3. It needs Chrome 111 or later on a computer.
 
 ## Update
 
-Download the new zip, extract it and replace the files in the same folder. Then open `chrome://extensions` and click the reload arrow on the extension. Your settings stay.
+Download the new installer zip, extract it and double-click **Install.bat** again. Chrome loads the new version within a minute or so, and your settings stay.
 
 ## What it does
 

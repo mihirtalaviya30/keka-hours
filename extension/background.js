@@ -106,7 +106,22 @@ async function schedule() {
   if (!await chrome.alarms.get('tick')) await chrome.alarms.create('tick', { periodInMinutes: 1 });
 }
 
-chrome.alarms.onAlarm.addListener(a => (a.name === 'refresh' ? refresh() : tick()));
+// When Install.bat has put a newer version in the folder, load it. Store installs never differ, so this does nothing there.
+async function loadNewVersion() {
+  const disk = await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
+  if (!disk?.version || disk.version === chrome.runtime.getManifest().version) return;
+  const { reloadedFor } = await chrome.storage.local.get('reloadedFor');
+  if (reloadedFor === disk.version) return; // tried once already
+  const open = await chrome.runtime.getContexts?.({ contextTypes: ['POPUP'] }) ?? [];
+  if (open.length) return;
+  await chrome.storage.local.set({ reloadedFor: disk.version });
+  chrome.runtime.reload();
+}
+
+chrome.alarms.onAlarm.addListener(async a => {
+  await (a.name === 'refresh' ? refresh() : tick());
+  if (a.name === 'tick') await loadNewVersion();
+});
 chrome.runtime.onStartup.addListener(async () => { await schedule(); await refresh(); });
 chrome.runtime.onInstalled.addListener(async () => {
   await schedule();
