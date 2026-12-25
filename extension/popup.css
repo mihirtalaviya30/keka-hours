@@ -39,8 +39,8 @@ dl{margin:0}
 dl div{display:flex;justify-content:space-between;align-items:center;min-height:28px}
 dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .time{display:flex;align-items:center;gap:3px}
-:is(#target,#avg) input{width:29px;height:22px;padding:0;text-align:center;font-weight:600;border-color:var(--soft);background:var(--bg)}
-:is(#target,#avg) input:focus{outline:2px solid var(--accent);outline-offset:0}:is(#target,#avg).bad input{border-color:var(--warn);outline-color:var(--warn)}
+:is(#target,#avg,.hm) input{width:29px;height:22px;padding:0;text-align:center;font-weight:600;border-color:var(--soft);background:var(--bg)}
+:is(#target,#avg,.hm) input:focus{outline:2px solid var(--accent);outline-offset:0}:is(#target,#avg,.hm).bad input{border-color:var(--warn);outline-color:var(--warn)}
 #targetReset{font-size:12px;margin-left:4px}
 .good{color:var(--good)}.warn{color:var(--warn)}
 #calendar{padding:8px 18px 12px}
@@ -56,7 +56,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .grid .edited span{text-decoration:underline dotted;text-underline-offset:2px}
 form{padding:4px 18px 18px}
 form h2{margin:20px 0 2px}#editor h2,#settings h2:first-child{margin-top:12px}
-form label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;border-bottom:1px solid var(--line)}
+form :is(label,.line){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;border-bottom:1px solid var(--line)}
 input:not([type=checkbox]),select{background:var(--fill);border:1px solid var(--line);border-radius:4px;padding:4px 8px;max-width:215px}
 option{background:var(--bg);color:var(--ink)}
 input[type=number]{width:92px;text-align:right}input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent)}
@@ -196,3 +196,4 @@ details{margin-top:18px;border-top:1px solid var(--line)}summary{cursor:pointer;
 :root[data-design=focus] #simple{padding:0;border-radius:0;border-top:1px solid var(--line);margin-top:4px}
 :root[data-design=focus] .lead .mon{margin-bottom:0}
 .q p{text-wrap:balance}
+.hm input[data-part=h],.hm input[name=hoursH]{width:42px!important}.hm input{height:28px!important}.hm input[type=number]{width:42px;text-align:center;appearance:textfield}.hm input::-webkit-inner-spin-button{display:none}.hm{white-space:nowrap}

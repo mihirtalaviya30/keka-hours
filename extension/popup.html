@@ -75,7 +75,8 @@
   <h2 id="edTitle"></h2>
   <label>Count this day as
     <select name="type"><option value="">What Keka says</option><option value="work">Full working day</option><option value="half">Half day</option><option value="leave">Leave</option><option value="off">Holiday or day off</option></select></label>
-  <label data-for="past">Hours worked <span class="in"><input name="hours" type="number" min="0" max="24" step="any" placeholder="From Keka"></span></label>
+  <div class="line" data-for="past"><span>Hours worked</span><span class="time hm"><input name="hoursH" type="number" min="0" max="24" aria-label="Hours worked, hours">h <input name="hoursM" type="number" min="0" max="59" aria-label="Hours worked, minutes">m</span></div>
+  <p class="hint" data-for="past">Leave empty to use the hours from Keka.</p>
   <label data-for="today">Clocked in at <span class="in"><input name="start" type="time"></span></label>
   <label data-for="today">Break taken, in minutes <span class="in"><input name="breakMin" type="number" min="0" max="600" placeholder="0"></span></label>
   <p class="hint" data-for="today">Set a clock-in time only if Keka is missing your punch. It replaces today's Keka punches.</p>
@@ -84,8 +85,7 @@
 
 <form id="settings" hidden>
   <h2>My hours</h2>
-  <label data-if="dailyMode=fixed">Hours per day <input name="dailyHours" type="number" min="0.25" max="24" step="any"></label>
-  <label data-if="monthMode=average">Average hours per day <input name="avgHours" type="number" min="0.25" max="24" step="any"></label>
+  <div class="line"><span>Hours per day</span><span class="time hm" data-hm="dailyHours"><input data-part="h" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Hours per day, hours">h <input data-part="m" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Hours per day, minutes">m</span></div>
 
   <h2>Look</h2>
   <label>Design <select name="design"><option value="rings">Rings</option><option value="tiles">Tiles</option><option value="focus">Focus</option><option value="classic">Classic</option></select></label>
@@ -98,8 +98,6 @@
   <label>Before I finish the day <input name="notifyBefore" type="checkbox"></label>
   <label data-if="notifyBefore=true">Minutes before <input name="notifyBeforeMin" type="number" min="1" max="180"></label>
   <label>When the day is complete <input name="notifyDone" type="checkbox"></label>
-  <label>If I forget to clock out <input name="notifyLong" type="checkbox"></label>
-  <label data-if="notifyLong=true">After this many hours <input name="longHours" type="number" min="1" max="24" step="any"></label>
 
   <details><summary>Advanced</summary>
   <h2>How hours are counted</h2>
@@ -111,9 +109,9 @@
   <fieldset><legend id="wdLegend"></legend><div id="wd"></div></fieldset>
   <h2>Targets</h2>
   <label>Today's target is <select name="dailyMode"><option value="fixed">The same every day</option><option value="catchup">What the month needs</option></select></label>
-  <label>Monthly target is <select name="monthMode"><option value="average">Average × working days</option><option value="fixed">A fixed number</option></select></label>
-  <label data-if="monthMode=fixed">Hours per month <input name="monthFixedHours" type="number" min="1" max="744" step="any"></label>
-  <label>Extra hours carried in <input name="carryHours" type="number" min="-200" max="200" step="any"></label>
+  <label>Monthly target is <select name="monthMode"><option value="average">Hours per day × working days</option><option value="fixed">A fixed number</option></select></label>
+  <div class="line" data-if="monthMode=fixed"><span>Hours per month</span><span class="time hm" data-hm="monthFixedHours"><input data-part="h" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Hours per month, hours">h <input data-part="m" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Hours per month, minutes">m</span></div>
+  <div class="line"><span>Extra hours carried in</span><span class="time hm" data-hm="carryHours"><input data-part="h" inputmode="text" maxlength="4" autocomplete="off" aria-label="Extra hours carried in, hours">h <input data-part="m" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Extra hours carried in, minutes">m</span></div>
   <h2>Display and updates</h2>
   <label>Time format <select name="timeFormat"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
   <label>Show seconds <input name="showSeconds" type="checkbox"></label>

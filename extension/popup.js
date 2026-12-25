@@ -304,7 +304,8 @@ function openDay(date, name) {
   f.reset();
   put($('edTitle'), name);
   for (const el of f.querySelectorAll('[data-for]')) el.hidden = el.dataset.for !== when;
-  for (const k of ['type', 'hours', 'start', 'breakMin']) if (ov[k] != null) f.elements[k].value = ov[k];
+  for (const k of ['type', 'start', 'breakMin']) if (ov[k] != null) f.elements[k].value = ov[k];
+  if (ov.hours != null) { const t = fmt(ov.hours * 60); f.elements.hoursH.value = t.h; f.elements.hoursM.value = t.m; }
   $('edReset').hidden = !state.overrides[date];
   render(); scrollTo(0, 0);
 }
@@ -316,6 +317,9 @@ $('editor').onsubmit = e => {
     if (!el.name || el.value === '' || el.closest('[hidden]')) continue;
     v[el.name] = el.type === 'number' ? +el.value : el.value;
   }
+  const { hoursH, hoursM } = v;
+  delete v.hoursH; delete v.hoursM;
+  if (hoursH != null || hoursM != null) v.hours = Math.min(24, (hoursH || 0) + (hoursM || 0) / 60);
   const target = state.overrides[editing]?.target;
   if (target != null) v.target = target;
   saveDay(editing, v); home();
@@ -385,7 +389,39 @@ $('wd').append(...order.map(d => {
   };
   return b;
 }));
+// Settings measured in hours are typed as hours and minutes: [name, least, most] in minutes.
+const hmFields = [['dailyHours', 15, 1440], ['monthFixedHours', 60, 44640], ['carryHours', -12000, 12000]].map(([name, min, max]) => {
+  const box = form.querySelector(`[data-hm=${name}]`), [h, m] = box.querySelectorAll('input');
+  let dirty = false;
+  const read = () => {
+    const a = h.value.trim(), b = m.value.trim();
+    if (!(min < 0 ? /^-?\d{1,3}$/ : /^\d{1,3}$/).test(a) || !/^\d{0,2}$/.test(b) || +b > 59) return null;
+    const total = (Math.abs(+a) * 60 + +b) * (a.startsWith('-') ? -1 : 1);
+    return total >= min && total <= max ? total : null;
+  };
+  const show = () => {
+    const v = state.settings[name] * 60, f = fmt(v);
+    h.value = (v < 0 ? '-' : '') + f.h; m.value = String(f.m).padStart(2, '0');
+    box.classList.remove('bad');
+  };
+  const save = () => {
+    const total = dirty ? read() : null;
+    dirty = false;
+    // The one "Hours per day" sets both the normal day and the average to aim for.
+    if (total != null) saveSettings(name === 'dailyHours' ? { dailyHours: total / 60, avgHours: total / 60 } : { [name]: total / 60 });
+    show();
+  };
+  for (const el of [h, m]) {
+    el.onfocus = () => el.select();
+    el.oninput = e => { e.stopPropagation(); dirty = true; box.classList.toggle('bad', read() == null); };
+    el.onkeydown = e => { if (e.key === 'Enter') el.blur(); };
+    el.onblur = e => { if (e.relatedTarget !== h && e.relatedTarget !== m) save(); };
+  }
+  addEventListener('pagehide', () => { if (dirty) save(); });
+  return show;
+});
 function fillSettings() {
+  for (const show of hmFields) show();
   for (const el of form.elements) {
     if (!(el.name in DEFAULTS)) continue;
     if (el.type === 'checkbox') el.checked = state.settings[el.name];

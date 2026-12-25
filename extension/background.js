@@ -75,9 +75,6 @@ async function tick() {
   const { notified, leavePlan } = await chrome.storage.local.get(['notified', 'leavePlan']);
   const seen = notified?.date === r.today ? notified : { date: r.today };
   const notes = [];
-  if (s.notifyLong && !seen.long && day.worked >= s.longHours * 60) {
-    notes.push(['long', 'Still clocked in', `Today is at ${hm(day.worked)} and counting. If you have left, clock out in Keka.`]);
-  }
   if (day.target > 0) {
     if (day.left <= 0) {
       // Only announce it when it has just happened, not hours later when Chrome is reopened.

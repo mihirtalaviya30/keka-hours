@@ -28,8 +28,6 @@ export const DEFAULTS = {
   notifyBefore: true,
   notifyBeforeMin: 10,
   notifyDone: true,
-  notifyLong: true,
-  longHours: 10,
 };
 
 const pad = n => String(n).padStart(2, '0');

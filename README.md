@@ -26,7 +26,7 @@ Download the new installer zip, extract it and double-click **Install.bat** agai
 - "If I leave at": pick a time and see today's hours and what it means for the month
 - Shows the extra hours you need this month for the average you set, and how much to work each day
 - Month calendar with leave, holidays and missing punches, which you can correct
-- Reminders before you finish, and if you forget to clock out
+- Reminders before you finish and when your day is complete
 - Four designs, twelve colours or your own, light or dark
 - Month download as CSV
 
