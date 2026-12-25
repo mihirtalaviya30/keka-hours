@@ -4,7 +4,6 @@
 <body>
 <header>
   <span id="status"><i id="dot"></i><span id="statusText"></span></span>
-  <button class="icon" id="reload" title="Update from Keka now" aria-label="Update from Keka now"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button>
   <button class="icon" id="palette" title="Change design" aria-label="Change design" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="9" rx="1.5"/><rect x="13" y="4" width="7" height="5" rx="1.5"/><rect x="13" y="11" width="7" height="9" rx="1.5"/><rect x="4" y="15" width="7" height="5" rx="1.5"/></svg></button>
   <button class="icon" id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 </header>
@@ -48,22 +47,27 @@
         <p class="ask" id="paceLabel"></p><p class="answer" id="pace"></p>
       </section>
     </div>
-    <section id="plan"><p id="planMain"></p><p id="planSub"></p></section>
-    <section id="chart"><h2>Last 7 days</h2><div id="bars"></div></section>
+    <section id="simple">
+      <div class="q"><label for="planTime">If I leave at</label><input type="time" id="planTime"><strong id="wMain"></strong><p id="wDiff"></p></div>
+      <div class="q"><span id="avgLabel">To average</span><span class="time" id="avg"><input id="avgH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, hours">h <input id="avgM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, minutes">m</span><strong id="bMain"></strong><p id="bSub"></p></div>
+    </section>
+    <button id="moreBtn" aria-expanded="false" aria-controls="more"></button>
+    <div id="more" hidden>
     <div id="tabs" role="tablist"><button role="tab" data-tab="today" aria-controls="tabToday">Today</button><button role="tab" data-tab="month" aria-controls="tabMonth">Month</button><button role="tab" data-tab="calendar" aria-controls="calendar">Calendar</button></div>
     <section id="tabToday" role="tabpanel">
-      <div class="when"><label for="planTime">If I leave at</label><input type="time" id="planTime"><button class="chip" id="chipDay"></button><button class="chip" id="chipPace"></button></div>
-      <p id="wMain"></p><p id="wDiff"></p><p id="wRest"></p>
-      <div class="opts"><label>Break still to take <input id="planBreak" inputmode="numeric" maxlength="3" autocomplete="off"> min</label><label><input type="checkbox" id="planRemind"> <span id="remindLabel"></span></label></div>
       <dl class="pair"><div><dt>Worked</dt><dd id="dayWorked"></dd></div><div><dt>Clocked in</dt><dd id="dayIn"></dd></div><div><dt>Break</dt><dd id="dayBreak"></dd></div><div><dt>Target <button class="link" id="targetReset" title="Go back to the target from Settings" hidden>Reset</button></dt><dd class="time" id="target"><input id="targetH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, hours">h <input id="targetM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, minutes">m</dd></div></dl>
+      <p class="lead2" id="leaveHead"></p>
+      <p id="wRest"></p>
+      <div class="opts"><label>Break still to take <input id="planBreak" inputmode="numeric" maxlength="3" autocomplete="off"> min</label><label><input type="checkbox" id="planRemind"> <span id="remindLabel"></span></label></div>
     </section>
     <section id="tabMonth" role="tabpanel">
-      <div class="goal" id="avgRow"><span>Average I want</span><span class="time" id="avg"><input id="avgH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, hours">h <input id="avgM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, minutes">m a day</span></div>
-      <p id="xMain"></p><p id="xSub"></p>
       <dl class="pair"><div><dt>Worked</dt><dd id="monthWorked"></dd></div><div><dt>Target</dt><dd id="monthTarget"></dd></div><div><dt>Days left</dt><dd id="daysLeft"></dd></div><div><dt>Average so far</dt><dd id="average"></dd></div><div><dt id="endLabel"></dt><dd id="endAverage"></dd></div><div><dt>Best day</dt><dd id="best"></dd></div></dl>
+      <div id="chart"><h2>Last 7 days</h2><div id="bars"></div></div>
       <button id="csv">Download this month (CSV)</button>
     </section>
     <section id="calendar" role="tabpanel"><div class="week" id="weekdays" aria-hidden="true"></div><div class="grid" id="grid"></div><p id="calHint"></p></section>
+    <p id="fresh"><span id="freshText"></span> <button class="link" id="reload">Update now</button></p>
+    </div>
   </div>
 </main>
 
@@ -79,32 +83,16 @@
 </form>
 
 <form id="settings" hidden>
-  <h2>Daily hours</h2>
-  <label>Today's target is <select name="dailyMode"><option value="fixed">The same every day</option><option value="catchup">What the month needs</option></select></label>
+  <h2>My hours</h2>
   <label data-if="dailyMode=fixed">Hours per day <input name="dailyHours" type="number" min="0.25" max="24" step="any"></label>
-  <label>Count hours as <select name="countAs"><option value="effective">Effective, without breaks</option><option value="gross">Gross, first in to last out</option></select></label>
-  <label>Deduct a break every day (min) <input name="breakDeductMin" type="number" min="0" max="240"></label>
-
-  <h2>Monthly hours</h2>
-  <label>Monthly target is <select name="monthMode"><option value="average">Average × working days</option><option value="fixed">A fixed number</option></select></label>
   <label data-if="monthMode=average">Average hours per day <input name="avgHours" type="number" min="0.25" max="24" step="any"></label>
-  <label data-if="monthMode=fixed">Hours per month <input name="monthFixedHours" type="number" min="1" max="744" step="any"></label>
-  <label>Extra hours carried in <input name="carryHours" type="number" min="-200" max="200" step="any"></label>
-  <label>Working days from <select name="workdaysFrom"><option value="keka">Keka's calendar</option><option value="custom">The days I pick</option></select></label>
-  <fieldset><legend id="wdLegend"></legend><div id="wd"></div></fieldset>
-  <label>Leave lowers the target <input name="leaveReduces" type="checkbox"></label>
-  <label>Count work on days off <input name="countOffDays" type="checkbox"></label>
 
-  <h2>Display</h2>
-  <label>Number on the icon <select name="badge"><option value="today">Hours left today</option><option value="month">Hours left this month</option><option value="pace">Hours needed a day</option><option value="leave">Time I can leave</option><option value="worked">Hours worked today</option><option value="off">Nothing</option></select></label>
+  <h2>Look</h2>
   <label>Design <select name="design"><option value="rings">Rings</option><option value="tiles">Tiles</option><option value="focus">Focus</option><option value="classic">Classic</option></select></label>
   <label data-if="design=rings|tiles|focus">Colour <select name="color"></select></label>
   <label data-if="color=custom">Your colour <input name="customColor" type="color"></label>
   <label>Theme <select name="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match my computer</option></select></label>
-  <label>Time format <select name="timeFormat"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
-  <label>Show seconds <input name="showSeconds" type="checkbox"></label>
-  <label>Show the daily plan <input name="showPlan" type="checkbox"></label>
-  <label>Show the calendar <input name="showCalendar" type="checkbox"></label>
+  <label>Number on the icon <select name="badge"><option value="today">Hours left today</option><option value="month">Hours left this month</option><option value="pace">Hours needed a day</option><option value="leave">Time I can leave</option><option value="worked">Hours worked today</option><option value="off">Nothing</option></select></label>
 
   <h2>Reminders</h2>
   <label>Before I finish the day <input name="notifyBefore" type="checkbox"></label>
@@ -113,10 +101,26 @@
   <label>If I forget to clock out <input name="notifyLong" type="checkbox"></label>
   <label data-if="notifyLong=true">After this many hours <input name="longHours" type="number" min="1" max="24" step="any"></label>
 
-  <h2>Updates</h2>
+  <details><summary>Advanced</summary>
+  <h2>How hours are counted</h2>
+  <label>Count hours as <select name="countAs"><option value="effective">Effective, without breaks</option><option value="gross">Gross, first in to last out</option></select></label>
+  <label>Deduct a break every day (min) <input name="breakDeductMin" type="number" min="0" max="240"></label>
+  <label>Leave lowers the target <input name="leaveReduces" type="checkbox"></label>
+  <label>Count work on days off <input name="countOffDays" type="checkbox"></label>
+  <label>Working days from <select name="workdaysFrom"><option value="keka">Keka's calendar</option><option value="custom">The days I pick</option></select></label>
+  <fieldset><legend id="wdLegend"></legend><div id="wd"></div></fieldset>
+  <h2>Targets</h2>
+  <label>Today's target is <select name="dailyMode"><option value="fixed">The same every day</option><option value="catchup">What the month needs</option></select></label>
+  <label>Monthly target is <select name="monthMode"><option value="average">Average × working days</option><option value="fixed">A fixed number</option></select></label>
+  <label data-if="monthMode=fixed">Hours per month <input name="monthFixedHours" type="number" min="1" max="744" step="any"></label>
+  <label>Extra hours carried in <input name="carryHours" type="number" min="-200" max="200" step="any"></label>
+  <h2>Display and updates</h2>
+  <label>Time format <select name="timeFormat"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+  <label>Show seconds <input name="showSeconds" type="checkbox"></label>
   <label>Check Keka every (min) <input name="refreshMin" type="number" min="1" max="120"></label>
   <label>New day starts at <select name="dayStartHour"></select></label>
   <p class="hint">Before this time, hours still count for the previous day. Useful for late shifts.</p>
+  </details>
   <div class="actions"><button type="button" id="defaults">Restore default settings</button><button type="button" class="link danger" id="clear">Clear all data</button></div>
 </form>
 <script type="module" src="popup.js"></script>

@@ -6,6 +6,7 @@ const put = (el, text) => { if (el.textContent !== text) el.textContent = text; 
 const state = { settings: { ...DEFAULTS }, overrides: {}, data: null, sync: null };
 const TABS = { today: 'tabToday', month: 'tabMonth', calendar: 'calendar' };
 let tab = localStorage.getItem('tab') || 'today';
+let more = localStorage.getItem('more') === '1';
 let view = 'home', editing = null, gridSig = '', last = null;
 
 async function load() {
@@ -112,8 +113,8 @@ function render() {
   const r = last = compute(state.data.days, s, state.overrides, now);
   const { day, month } = r;
   $('dot').hidden = !day.clockedIn;
-  put($('statusText'), day.clockedIn ? 'Clocked in. Counting live until you clock out.' : !day.lastOut ? (day.worked ? 'Clocked out' : 'Not clocked in today') : day.left > 0 ? `Clocked out for ${hm((now - day.lastOut) / 60000)}` : `Clocked out at ${clockText(day.lastOut, s.timeFormat)}`);
-  $('reload').title = `Updated ${when}. Click to update now.`;
+  put($('statusText'), day.clockedIn ? 'Clocked in, counting live' : !day.lastOut ? (day.worked ? 'Clocked out' : 'Not clocked in today') : day.left > 0 ? `Clocked out for ${hm((now - day.lastOut) / 60000)}` : `Clocked out at ${clockText(day.lastOut, s.timeFormat)}`);
+  put($('freshText'), `Updated ${when}.`);
 
   const at = clockText(day.doneAt, s.timeFormat), secs = String(fmt(day.left, true).s).padStart(2, '0');
   const tail = w => (s.showSeconds ? `${secs}s ${w}` : w);
@@ -141,24 +142,21 @@ function render() {
   put($('monthName'), fromKey(r.today).toLocaleDateString('en', { month: 'long' }));
   big($('monthLeft'), month.left);
   put($('monthTail'), month.left > 0 ? 'left' : 'extra');
-  const n = month.daysLeft, { plan } = r, usual = hm(plan.perDay), wanted = hm(s.avgHours * 60), extra = Math.round(plan.extra);
+  const n = month.daysLeft, { plan } = r, usual = hm(plan.perDay), extra = Math.round(plan.extra);
   put($('paceLabel'), month.left <= 0 ? 'Monthly target complete' : !n ? 'No working days left' : extra < 0 ? 'Spare this month' : 'Extra needed this month');
   put($('pace'), month.left <= 0 || !n ? '' : extra ? hm(Math.abs(extra)) : 'None');
 
-  const goal = s.monthMode === 'fixed' ? `reach ${hm(month.target)}` : `average ${wanted}`;
-  $('plan').hidden = !s.showPlan || month.left <= 0 || !n;
-  if (!$('plan').hidden) {
-    const more = Math.round(plan.extraPerDay), days = n === 1 ? 'today only' : `for ${n} days`;
-    if (month.pace > 1440) {
-      $('planMain').textContent = `You can't ${goal} this month`;
-      $('planSub').textContent = `It would take more than 24h a day ${days}.`;
-    } else {
-      const strong = Object.assign(document.createElement('b'), { textContent: `${hm(plan.needed)} every day` });
-      $('planMain').replaceChildren(`To ${goal}, work `, strong);
-      const sum = more > 0 ? `${usual} + ${hm(more)} extra` : more < 0 ? `${hm(-more)} less than ${usual}` : `Your usual ${usual}`;
-      const today = day.unit <= 0 ? '' : plan.shareLeft <= 0 ? " Today's share is done." : ` Leave today at ${clockText(plan.leaveAt, s.timeFormat)}.`;
-      put($('planSub'), `${sum}, ${days}.${today}`);
-    }
+    const each = n ? Math.abs(Math.round(plan.extraPerDay)) : 0;
+  const days = n === 1 ? (day.unit ? 'today' : 'on the last day') : `for ${n} days`;
+  const stay = !n || day.unit <= 0 ? '' : plan.shareLeft <= 0 ? " Today's share is done." : ` Leave today at ${clockText(plan.leaveAt, s.timeFormat)}.`;
+  put($('avgLabel'), s.monthMode === 'fixed' ? `To reach ${hm(month.target)}` : 'To average');
+  $('avg').hidden = s.monthMode === 'fixed';
+  if (month.left <= 0) { put($('bMain'), 'Done'); put($('bSub'), `You have already reached ${hm(month.target)} this month.`); }
+  else if (!n) { put($('bMain'), `${hm(Math.ceil(month.left))} short`); put($('bSub'), 'No working days are left this month.'); }
+  else if (month.pace > 1440) { put($('bMain'), 'Not possible'); put($('bSub'), `It would take more than 24h a day ${days}.`); }
+  else {
+    put($('bMain'), `${hm(plan.needed)} a day`);
+    put($('bSub'), `${!each ? `Your usual ${usual}` : plan.extraPerDay > 0 ? `${usual} + ${hm(each)} extra` : `${hm(each)} less than ${usual}`} ${days}.${stay}`);
   }
   put($('endLabel'), `If ${usual} a day`);
   put($('endAverage'), plan.endAverage == null ? '' : `${hm(plan.endAverage)} avg`);
@@ -171,29 +169,23 @@ function render() {
   put($('average'), month.average == null ? 'None yet' : hm(month.average));
   put($('daysLeft'), n ? String(n) : 'None');
   $('daysLeft').title = day.unit ? 'Counting today' : '';
-  $('avgRow').hidden = s.monthMode === 'fixed';
   if (!avgBoxes.includes(document.activeElement)) {
     const f = fmt(s.avgHours * 60);
     $('avgH').value = f.h; $('avgM').value = String(f.m).padStart(2, '0');
   }
-  const each = n ? Math.abs(Math.round(plan.extraPerDay)) : 0, over = n === 1 ? 'on the last day' : `each day for ${n} days`;
-  $('xMain').className = month.left > 0 && (extra > 0 || !n) ? 'warn' : 'good';
-  put($('xMain'), month.left <= 0 ? 'No extra hours needed' : !n ? `${hm(Math.ceil(month.left))} short` : extra > 0 ? `${hm(extra)} extra needed` : extra < 0 ? `${hm(extra)} to spare` : 'No extra hours needed');
-  put($('xSub'), month.left <= 0 ? `You have already reached ${hm(month.target)} this month.` : !n ? 'No working days are left this month.'
-    : month.pace > 1440 ? `You can't ${goal} this month: it takes more than 24h a day.`
-      : extra > 0 ? `To ${goal}, add ${hm(each)} to your ${usual} ${over}.` : extra < 0 ? `You can work ${hm(each)} less than ${usual} ${over}.` : `Work your usual ${usual} ${over} to ${goal}.`);
   const best = r.list.reduce((a, d) => (d.worked > a.worked ? d : a));
   put($('best'), best.worked >= 1 ? hm(best.worked) : 'None yet');
   $('best').title = best.worked >= 1 ? fromKey(best.date).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   planner(r, now);
-  if (s.design === 'tiles') chart(r);
-  if (tab === 'calendar' && !s.showCalendar) tab = 'today';
+  if (tab === 'month') chart(r);
+  $('more').hidden = !more;
+  $('moreBtn').setAttribute('aria-expanded', more);
   for (const b of $('tabs').children) {
     b.setAttribute('aria-selected', b.dataset.tab === tab);
-    b.hidden = b.dataset.tab === 'calendar' && !s.showCalendar;
     $(TABS[b.dataset.tab]).hidden = b.dataset.tab !== tab;
   }
   const missing = r.list.filter(d => d.missing).length;
+  put($('moreBtn'), more ? 'Hide details' : missing ? `More details (${missing} ${missing === 1 ? 'day' : 'days'} to fix)` : 'More details');
   put($('tabs').lastElementChild, missing ? `Calendar (${missing} to fix)` : 'Calendar');
   put($('calHint'), missing ? '? is a missing punch, counted as 0h. Click the day to fix it.' : 'Click a day to mark leave or a holiday, or fix its hours.');
 
@@ -230,30 +222,21 @@ const savePlan = patch => {
   chrome.storage.local.set({ leavePlan: state.leavePlan });
 };
 function planner(r, now) {
-  const { day, month, plan, settings: s } = r, f = s.timeFormat, away = planBreak(r);
-  const extra = s.countAs === 'gross' ? 0 : away * 60000;
-  const dayAt = day.left > 0 ? upMinute(day.doneAt + extra) : null;
-  const paceAt = day.unit > 0 && plan.shareLeft > 0 && plan.needed <= 1440 ? upMinute(plan.leaveAt + extra) : null;
-  const time = state.leavePlan.time || hhmm(dayAt || upMinute(now));
+  const { day, month, settings: s } = r, f = s.timeFormat, away = planBreak(r);
+  const time = state.leavePlan.time || hhmm(upMinute(day.left > 0 ? day.doneAt : now));
   if (document.activeElement !== $('planTime')) $('planTime').value = time;
   if (document.activeElement !== $('planBreak')) $('planBreak').value = away;
-  for (const [id, at, label] of [['chipDay', dayAt, `${hm(day.target)} today`], ['chipPace', paceAt, s.monthMode === 'fixed' ? 'Month goal' : `${hm(s.avgHours * 60)} average`]]) {
-    $(id).hidden = !at;
-    if (!at) continue;
-    put($(id), label); $(id).title = `Leave at ${clockText(at, f)}`; $(id).dataset.time = hhmm(at);
-    $(id).setAttribute('aria-pressed', hhmm(at) === time);
-  }
   $('planRemind').checked = !!state.leavePlan.remind;
   put($('remindLabel'), `Remind me ${s.notifyBeforeMin} min before`);
-  const w = whatIf(r, now, time, away);
+  const w = whatIf(r, now, time, away), mine = hm(day.target);
+  put($('leaveHead'), `Leaving at ${clockText(w.at, f)}`);
   if (w.passed) {
-    put($('wMain'), `${clockText(w.at, f)} has passed`);
-    put($('wDiff'), `You have ${hm(day.worked)} so far. Pick a later time.`); $('wDiff').className = '';
-    put($('wRest'), ''); return;
+    put($('wMain'), 'Already passed'); put($('wRest'), 'Pick a later time to see what it means for the month.');
+    put($('wDiff'), `You have ${hm(day.worked)} so far. Pick a later time.`); $('wDiff').className = ''; return;
   }
-  put($('wMain'), `${hm(w.worked)} today${day.clockedIn ? '' : ', if you clock in now'}`);
+  put($('wMain'), `${hm(w.worked)} today`);
   const d = Math.floor(Math.abs(w.diff) + 1e-6);
-  put($('wDiff'), day.target <= 0 ? 'Extra, on a day off' : d < 1 ? `Exactly your ${hm(day.target)}` : w.diff > 0 ? `${hm(d)} more than your ${hm(day.target)}` : `${hm(Math.ceil(-w.diff - 1e-6))} short of your ${hm(day.target)}`);
+  put($('wDiff'), (day.target <= 0 ? 'Extra, on a day off' : d < 1 ? `Exactly your ${mine}` : w.diff > 0 ? `${hm(d)} more than your ${mine}` : `${hm(Math.ceil(-w.diff - 1e-6))} short of your ${mine}`) + (day.clockedIn ? '' : ', if you clock in now'));
   $('wDiff').className = day.target > 0 && w.diff < -1e-6 ? 'warn' : 'good';
   const goal = s.monthMode === 'fixed' ? `reach ${hm(month.target)}` : `average ${hm(s.avgHours * 60)}`;
   put($('wRest'), w.short <= 0 ? 'Your monthly target would be complete.' : !w.restDays ? `The month would end ${hm(Math.ceil(w.short))} short, at an average of ${hm(w.average)}.`
@@ -265,7 +248,7 @@ $('planBreak').onfocus = e => e.target.select();
 $('planBreak').oninput = e => { if (/^\d{0,3}$/.test(e.target.value)) savePlan({ breakMin: +e.target.value }); };
 $('planBreak').onblur = () => setTimeout(render);
 $('planRemind').onchange = e => savePlan({ remind: e.target.checked, time: $('planTime').value });
-for (const id of ['chipDay', 'chipPace']) $(id).onclick = () => savePlan({ time: $(id).dataset.time });
+$('moreBtn').onclick = () => { more = !more; localStorage.setItem('more', more ? '1' : '0'); render(); };
 for (const b of $('tabs').children) b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('tab', tab); render(); };
 $('tabs').onkeydown = e => {
   const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return;
