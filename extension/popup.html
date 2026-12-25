@@ -58,7 +58,9 @@
       <dl class="pair"><div><dt>Worked</dt><dd id="dayWorked"></dd></div><div><dt>Clocked in</dt><dd id="dayIn"></dd></div><div><dt>Break</dt><dd id="dayBreak"></dd></div><div><dt>Target <button class="link" id="targetReset" title="Go back to the target from Settings" hidden>Reset</button></dt><dd class="time" id="target"><input id="targetH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, hours">h <input id="targetM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, minutes">m</dd></div></dl>
     </section>
     <section id="tabMonth" role="tabpanel">
-      <dl><div><dt>Worked</dt><dd id="monthWorked"></dd></div><div><dt>Target</dt><dd id="monthTarget"></dd></div><div><dt>Working days left</dt><dd id="daysLeft"></dd></div><div><dt>Daily average so far</dt><dd id="average"></dd></div><div><dt id="endLabel"></dt><dd id="endAverage"></dd></div><div><dt>Best day</dt><dd id="best"></dd></div></dl>
+      <div class="goal" id="avgRow"><span>Average I want</span><span class="time" id="avg"><input id="avgH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, hours">h <input id="avgM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, minutes">m a day</span></div>
+      <p id="xMain"></p><p id="xSub"></p>
+      <dl class="pair"><div><dt>Worked</dt><dd id="monthWorked"></dd></div><div><dt>Target</dt><dd id="monthTarget"></dd></div><div><dt>Days left</dt><dd id="daysLeft"></dd></div><div><dt>Average so far</dt><dd id="average"></dd></div><div><dt id="endLabel"></dt><dd id="endAverage"></dd></div><div><dt>Best day</dt><dd id="best"></dd></div></dl>
       <button id="csv">Download this month (CSV)</button>
     </section>
     <section id="calendar" role="tabpanel"><div class="week" id="weekdays" aria-hidden="true"></div><div class="grid" id="grid"></div><p id="calHint"></p></section>

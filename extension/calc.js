@@ -187,8 +187,8 @@ export function compute(days, settings, overrides, now) {
   const dayTarget = ov.target != null ? ov.target * 60 : base * t.unit;
   // The deducted break has to be worked through as well before the target is reached.
   const left = dayTarget - t.worked;
-  // Hours needed above the normal day (8h by default) over the rest of the month.
-  const perDay = (s.monthMode === 'fixed' ? s.dailyHours : s.avgHours) * 60;
+  // Hours needed above your normal day over the rest of the month, to reach the average you set.
+  const perDay = s.dailyHours * 60;
   const extra = target - before - aheadUnits * perDay;
   // Rounded up to a whole minute, so following the plan never falls short.
   const needed = pace == null ? null : Math.ceil(pace - 1e-6);

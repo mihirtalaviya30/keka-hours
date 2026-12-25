@@ -141,13 +141,13 @@ function render() {
   put($('monthName'), fromKey(r.today).toLocaleDateString('en', { month: 'long' }));
   big($('monthLeft'), month.left);
   put($('monthTail'), month.left > 0 ? 'left' : 'extra');
-  const n = month.daysLeft, { plan } = r, usual = hm(plan.perDay), extra = Math.round(plan.extra);
-  put($('paceLabel'), month.left <= 0 ? 'Monthly target complete' : !n ? 'No working days left' : extra < 0 ? `Ahead of ${usual} a day by` : extra ? `Extra on top of ${usual} a day` : `At ${usual} a day`);
-  put($('pace'), month.left <= 0 || !n ? '' : extra ? hm(Math.abs(extra)) : 'On track');
+  const n = month.daysLeft, { plan } = r, usual = hm(plan.perDay), wanted = hm(s.avgHours * 60), extra = Math.round(plan.extra);
+  put($('paceLabel'), month.left <= 0 ? 'Monthly target complete' : !n ? 'No working days left' : extra < 0 ? 'Spare this month' : 'Extra needed this month');
+  put($('pace'), month.left <= 0 || !n ? '' : extra ? hm(Math.abs(extra)) : 'None');
 
+  const goal = s.monthMode === 'fixed' ? `reach ${hm(month.target)}` : `average ${wanted}`;
   $('plan').hidden = !s.showPlan || month.left <= 0 || !n;
   if (!$('plan').hidden) {
-    const goal = s.monthMode === 'fixed' ? `reach ${hm(month.target)}` : `average ${usual}`;
     const more = Math.round(plan.extraPerDay), days = n === 1 ? 'today only' : `for ${n} days`;
     if (month.pace > 1440) {
       $('planMain').textContent = `You can't ${goal} this month`;
@@ -169,9 +169,22 @@ function render() {
   put($('monthWorked'), hm(month.worked));
   put($('monthTarget'), hm(month.target));
   put($('average'), month.average == null ? 'None yet' : hm(month.average));
-  put($('daysLeft'), n ? `${n}${day.unit ? ', counting today' : ''}` : 'None');
+  put($('daysLeft'), n ? String(n) : 'None');
+  $('daysLeft').title = day.unit ? 'Counting today' : '';
+  $('avgRow').hidden = s.monthMode === 'fixed';
+  if (!avgBoxes.includes(document.activeElement)) {
+    const f = fmt(s.avgHours * 60);
+    $('avgH').value = f.h; $('avgM').value = String(f.m).padStart(2, '0');
+  }
+  const each = n ? Math.abs(Math.round(plan.extraPerDay)) : 0, over = n === 1 ? 'on the last day' : `each day for ${n} days`;
+  $('xMain').className = month.left > 0 && (extra > 0 || !n) ? 'warn' : 'good';
+  put($('xMain'), month.left <= 0 ? 'No extra hours needed' : !n ? `${hm(Math.ceil(month.left))} short` : extra > 0 ? `${hm(extra)} extra needed` : extra < 0 ? `${hm(extra)} to spare` : 'No extra hours needed');
+  put($('xSub'), month.left <= 0 ? `You have already reached ${hm(month.target)} this month.` : !n ? 'No working days are left this month.'
+    : month.pace > 1440 ? `You can't ${goal} this month: it takes more than 24h a day.`
+      : extra > 0 ? `To ${goal}, add ${hm(each)} to your ${usual} ${over}.` : extra < 0 ? `You can work ${hm(each)} less than ${usual} ${over}.` : `Work your usual ${usual} ${over} to ${goal}.`);
   const best = r.list.reduce((a, d) => (d.worked > a.worked ? d : a));
-  put($('best'), best.worked >= 1 ? `${hm(best.worked)}, ${fromKey(best.date).toLocaleDateString('en', { day: 'numeric', month: 'short' })}` : 'None yet');
+  put($('best'), best.worked >= 1 ? hm(best.worked) : 'None yet');
+  $('best').title = best.worked >= 1 ? fromKey(best.date).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   planner(r, now);
   if (s.design === 'tiles') chart(r);
   if (tab === 'calendar' && !s.showCalendar) tab = 'today';
@@ -224,7 +237,7 @@ function planner(r, now) {
   const time = state.leavePlan.time || hhmm(dayAt || upMinute(now));
   if (document.activeElement !== $('planTime')) $('planTime').value = time;
   if (document.activeElement !== $('planBreak')) $('planBreak').value = away;
-  for (const [id, at, label] of [['chipDay', dayAt, `${hm(day.target)} today`], ['chipPace', paceAt, `${hm(plan.perDay)} average`]]) {
+  for (const [id, at, label] of [['chipDay', dayAt, `${hm(day.target)} today`], ['chipPace', paceAt, s.monthMode === 'fixed' ? 'Month goal' : `${hm(s.avgHours * 60)} average`]]) {
     $(id).hidden = !at;
     if (!at) continue;
     put($(id), label); $(id).title = `Leave at ${clockText(at, f)}`; $(id).dataset.time = hhmm(at);
@@ -242,7 +255,7 @@ function planner(r, now) {
   const d = Math.floor(Math.abs(w.diff) + 1e-6);
   put($('wDiff'), day.target <= 0 ? 'Extra, on a day off' : d < 1 ? `Exactly your ${hm(day.target)}` : w.diff > 0 ? `${hm(d)} more than your ${hm(day.target)}` : `${hm(Math.ceil(-w.diff - 1e-6))} short of your ${hm(day.target)}`);
   $('wDiff').className = day.target > 0 && w.diff < -1e-6 ? 'warn' : 'good';
-  const goal = s.monthMode === 'fixed' ? `reach ${hm(month.target)}` : `average ${hm(plan.perDay)}`;
+  const goal = s.monthMode === 'fixed' ? `reach ${hm(month.target)}` : `average ${hm(s.avgHours * 60)}`;
   put($('wRest'), w.short <= 0 ? 'Your monthly target would be complete.' : !w.restDays ? `The month would end ${hm(Math.ceil(w.short))} short, at an average of ${hm(w.average)}.`
     : w.needed > 1440 ? `You couldn't ${goal} this month.` : `Then work ${hm(w.needed)} a day for ${w.restDays} more ${w.restDays === 1 ? 'day' : 'days'} to ${goal}.`);
 }
@@ -349,6 +362,26 @@ for (const box of targetBoxes) {
   box.onblur = e => { if (!targetBoxes.includes(e.relatedTarget)) { saveTarget(); setTimeout(render); } };
 }
 addEventListener('pagehide', saveTarget);
+// The monthly average can be typed in the Month tab too. It saves in the same way.
+const avgBoxes = [$('avgH'), $('avgM')];
+let avgTyped = false;
+const readAvg = () => {
+  const [h, m] = avgBoxes.map(b => b.value.trim()), total = +h * 60 + +m;
+  return /^\d{1,2}$/.test(h) && /^\d{0,2}$/.test(m) && +m < 60 && total >= 15 && total <= 1440 ? total : null;
+};
+function saveAvg() {
+  const total = avgTyped ? readAvg() : null;
+  avgTyped = false;
+  $('avg').classList.remove('bad');
+  if (total != null) saveSettings({ avgHours: total / 60 });
+}
+for (const box of avgBoxes) {
+  box.onfocus = () => box.select();
+  box.oninput = () => { avgTyped = true; $('avg').classList.toggle('bad', readAvg() == null); };
+  box.onkeydown = e => { if (e.key === 'Enter') box.blur(); };
+  box.onblur = e => { if (!avgBoxes.includes(e.relatedTarget)) { saveAvg(); setTimeout(render); } };
+}
+addEventListener('pagehide', saveAvg);
 $('targetReset').onclick = () => {
   const { target, ...rest } = state.overrides[last.today] || {};
   saveDay(last.today, rest);
@@ -372,7 +405,8 @@ $('wd').append(...order.map(d => {
 function fillSettings() {
   for (const el of form.elements) {
     if (!(el.name in DEFAULTS)) continue;
-    if (el.type === 'checkbox') el.checked = state.settings[el.name]; else el.value = state.settings[el.name];
+    if (el.type === 'checkbox') el.checked = state.settings[el.name];
+    else el.value = el.type === 'number' ? +(+state.settings[el.name]).toFixed(3) : state.settings[el.name];
   }
   reveal();
 }

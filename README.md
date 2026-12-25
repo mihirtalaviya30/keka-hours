@@ -22,7 +22,7 @@ Download the new zip, extract it and replace the files in the same folder. Then 
 
 - Counts today's hours live until you clock out
 - "If I leave at": pick a time and see today's hours and what it means for the month
-- Shows the hours needed each day to reach your monthly average
+- Shows the extra hours you need this month for the average you set, and how much to work each day
 - Month calendar with leave, holidays and missing punches, which you can correct
 - Reminders before you finish, and if you forget to clock out
 - Four designs, twelve colours or your own, light or dark

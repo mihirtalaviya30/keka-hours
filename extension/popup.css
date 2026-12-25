@@ -39,8 +39,8 @@ dl{margin:0}
 dl div{display:flex;justify-content:space-between;align-items:center;min-height:28px}
 dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .time{display:flex;align-items:center;gap:3px}
-#target input{width:29px;height:22px;padding:0;text-align:center;font-weight:600;border-color:var(--soft);background:var(--bg)}
-#target input:focus{outline:2px solid var(--accent);outline-offset:0}#target.bad input{border-color:var(--warn);outline-color:var(--warn)}
+:is(#target,#avg) input{width:29px;height:22px;padding:0;text-align:center;font-weight:600;border-color:var(--soft);background:var(--bg)}
+:is(#target,#avg) input:focus{outline:2px solid var(--accent);outline-offset:0}:is(#target,#avg).bad input{border-color:var(--warn);outline-color:var(--warn)}
 #targetReset{font-size:12px;margin-left:4px}
 .good{color:var(--good)}.warn{color:var(--warn)}
 #calendar{padding:8px 18px 12px}
@@ -176,3 +176,5 @@ input[type=color]{width:52px;height:30px;padding:3px!important;cursor:pointer}
 :root:not([data-design=classic]) .bar i{background:var(--c)}:root:not([data-design=classic]) .bar.full i{background:var(--good)}
 :root[data-design=tiles] .day .bar i{background:var(--on)}
 #colorName{color:var(--band-soft);font-size:12px}
+.goal{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500}.goal .time{font-size:13px;font-weight:400}
+#xMain{font-size:22px;font-weight:600;line-height:1.25;margin-top:9px}#xSub{color:var(--soft);margin-bottom:9px;padding-bottom:10px;border-bottom:1px solid var(--line)}
