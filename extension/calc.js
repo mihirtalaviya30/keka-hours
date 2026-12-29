@@ -28,6 +28,9 @@ export const DEFAULTS = {
   notifyBefore: true,
   notifyBeforeMin: 10,
   notifyDone: true,
+  lunchFrom: '12:00',
+  lunchTo: '14:00',
+  lunchMinutes: 10,
   teaFrom: '15:00',
   teaTo: '18:00',
   teaMinutes: 15,
@@ -241,12 +244,12 @@ export function whatIf(r, now, time, breakMin = 0) {
 }
 
 /**
- * Tea breaks in the month of r: a break (out, then in again) longer than teaMinutes that starts in the tea window.
+ * Lunch or tea breaks in the month of r: a break (out, then in again) longer than the set minutes that starts in that window.
  * The last punch-out of a day is not a break, because nobody clocked back in after it.
  */
-export function teaBreaks(days, r) {
+export function breaks(days, r, kind) {
   const s = r.settings, toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-  const from = toMin(s.teaFrom), to = toMin(s.teaTo), list = [];
+  const from = toMin(s[`${kind}From`]), to = toMin(s[`${kind}To`]), list = [];
   let punches = false, worked = false;
   for (const d of days || []) {
     if (!d.date.startsWith(r.today.slice(0, 7)) || d.date > r.today) continue;
@@ -257,7 +260,7 @@ export function teaBreaks(days, r) {
     for (const [i, o] of spans) {
       if (out != null && i > out) {
         const at = new Date(out), m = at.getHours() * 60 + at.getMinutes(), length = mins(i - out);
-        if ((from <= to ? m >= from && m <= to : m >= from || m <= to) && length > s.teaMinutes) list.push({ date: d.date, from: out, to: i, length });
+        if ((from <= to ? m >= from && m <= to : m >= from || m <= to) && length > s[`${kind}Minutes`]) list.push({ date: d.date, from: out, to: i, length });
       }
       out = Math.max(out ?? 0, o);
     }

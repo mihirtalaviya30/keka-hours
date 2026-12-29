@@ -1,4 +1,4 @@
-import { DEFAULTS, compute, whatIf, teaBreaks, fmt, hm, clockText, fromKey } from './calc.js';
+import { DEFAULTS, compute, whatIf, breaks, fmt, hm, clockText, fromKey } from './calc.js';
 import { COLORS, shades } from './colors.js';
 
 const $ = id => document.getElementById(id);
@@ -177,7 +177,7 @@ function render() {
   put($('best'), best.worked >= 1 ? hm(best.worked) : 'None yet');
   $('best').title = best.worked >= 1 ? fromKey(best.date).toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
   planner(r, now);
-  if (tab === 'month') { chart(r); tea(r); }
+  if (tab === 'month') { chart(r); showBreaks(r, 'lunch'); showBreaks(r, 'tea'); }
   $('more').hidden = !more;
   $('moreBtn').setAttribute('aria-expanded', more);
   for (const b of $('tabs').children) {
@@ -192,19 +192,19 @@ function render() {
   if (tab === 'calendar') calendar(r);
 }
 
-// Tea breaks: the month's total, and each one on request.
-let teaSig = '';
-function tea(r) {
-  const s = r.settings, f = s.timeFormat, t = teaBreaks(state.data.days, r), n = t.list.length;
+// Lunch and tea breaks: the month's total, and each one on request.
+const breakSig = {};
+function showBreaks(r, kind) {
+  const s = r.settings, f = s.timeFormat, t = breaks(state.data.days, r, kind), n = t.list.length;
   const clock = x => clockText(fromKey(r.today).setHours(...x.split(':').map(Number)), f);
-  put($('teaTotal'), t.unknown ? 'Not available' : n ? hm(t.total) : 'None');
-  put($('teaInfo'), t.unknown ? "Keka didn't send punch times, so breaks can't be counted."
-    : `${n ? `${n} ${n === 1 ? 'break' : 'breaks'} on ${t.days} ${t.days === 1 ? 'day' : 'days'}, ${hm(t.total / n)} on average. ` : ''}Counts breaks over ${s.teaMinutes}m that start from ${clock(s.teaFrom)} to ${clock(s.teaTo)}.`);
-  $('teaMore').hidden = !n;
+  put($(kind + 'Total'), t.unknown ? 'Not available' : n ? hm(t.total) : 'None');
+  put($(kind + 'Info'), t.unknown ? "Keka didn't send punch times, so breaks can't be counted."
+    : `${n ? `${n} ${n === 1 ? 'break' : 'breaks'} on ${t.days} ${t.days === 1 ? 'day' : 'days'}, ${hm(t.total / n)} on average. ` : ''}Counts breaks over ${s[`${kind}Minutes`]}m that start from ${clock(s[`${kind}From`])} to ${clock(s[`${kind}To`])}.`);
+  $(kind + 'More').hidden = !n;
   const sig = JSON.stringify(t.list) + f;
-  if (sig === teaSig) return;
-  teaSig = sig;
-  $('teaList').replaceChildren(...t.list.slice().reverse().map(b => {
+  if (sig === breakSig[kind]) return;
+  breakSig[kind] = sig;
+  $(kind + 'List').replaceChildren(...t.list.slice().reverse().map(b => {
     const li = document.createElement('li');
     for (const text of [fromKey(b.date).toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'short' }), `${clockText(b.from, f)} to ${clockText(b.to, f)}`, hm(b.length)]) li.append(Object.assign(document.createElement('span'), { textContent: text }));
     return li;
@@ -276,13 +276,13 @@ $('tabs').onkeydown = e => {
 };
 $('csv').onclick = () => {
   const kind = d => (d.leave === 1 ? 'Leave' : d.leave ? 'Half day' : { work: 'Working day', off: 'Day off', holiday: 'Holiday' }[d.kind]);
-  const teaDay = {};
-  for (const b of teaBreaks(state.data.days, last).list) teaDay[b.date] = (teaDay[b.date] || 0) + b.length;
+  const onDay = { lunch: {}, tea: {} };
+  for (const kind in onDay) for (const b of breaks(state.data.days, last, kind).list) onDay[kind][b.date] = (onDay[kind][b.date] || 0) + b.length;
   const rows = last.list.filter(d => d.date <= last.today).map(d => {
     const f = fmt(d.worked);
-    return [d.date, names[d.weekday], kind(d), `${f.h}:${String(f.m).padStart(2, '0')}`, (d.worked / 60).toFixed(2), Math.floor(teaDay[d.date] || 0), d.missing ? 'Missing punch' : d.edited ? 'Edited by you' : ''].join(',');
+    return [d.date, names[d.weekday], kind(d), `${f.h}:${String(f.m).padStart(2, '0')}`, (d.worked / 60).toFixed(2), Math.floor(onDay.lunch[d.date] || 0), Math.floor(onDay.tea[d.date] || 0), d.missing ? 'Missing punch' : d.edited ? 'Edited by you' : ''].join(',');
   });
-  const url = URL.createObjectURL(new Blob([['Date,Day,Type,Hours (h:mm),Hours (decimal),Tea break (min),Note', ...rows].join('\r\n')], { type: 'text/csv' }));
+  const url = URL.createObjectURL(new Blob([['Date,Day,Type,Hours (h:mm),Hours (decimal),Lunch break (min),Tea break (min),Note', ...rows].join('\r\n')], { type: 'text/csv' }));
   Object.assign(document.createElement('a'), { href: url, download: `hours-${last.today.slice(0, 7)}.csv` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 };
