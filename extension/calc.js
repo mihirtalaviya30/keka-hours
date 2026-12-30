@@ -136,7 +136,7 @@ function clockToday(day, ov, now, s) {
 }
 
 /** Everything the popup, badge and reminders show. */
-export function compute(days, settings, overrides, now) {
+export function compute(days, settings, overrides, now, leavePlan) {
   const s = { ...DEFAULTS, ...settings };
   const today = workDate(now, s);
   const [y, m] = today.split('-').map(Number);
@@ -200,11 +200,15 @@ export function compute(days, settings, overrides, now) {
   const extraNow = extra - Math.max(0, t.counted - perDay * t.unit);
   const share = needed == null ? 0 : needed * t.unit;
   const unpaid = clock.raw > 0 ? Math.max(0, s.breakDeductMin - clock.raw) : s.breakDeductMin;
+  // The break still to take today, less any break taken since it was typed in. It moves every leaving time.
+  const breakTaken = clock.brk + (!clock.clockedIn && clock.lastOut ? Math.max(0, mins(now - clock.lastOut)) : 0);
+  const breakLeft = leavePlan?.date === today && leavePlan.breakMin ? Math.max(0, leavePlan.breakMin - Math.max(0, breakTaken - (leavePlan.taken || 0))) : 0;
+  const pause = s.countAs === 'gross' ? 0 : breakLeft;
   // Gross time keeps running from the first punch, even while clocked out.
   const grossAway = s.countAs === 'gross' && !clock.clockedIn && clock.firstIn;
-  const reachedAt = goal => grossAway && goal > t.worked ? Math.max(now, clock.firstIn + (goal + s.breakDeductMin) * 60000) : now + (goal > t.worked ? goal - t.worked + unpaid : goal - t.worked) * 60000;
+  const reachedAt = goal => grossAway && goal > t.worked ? Math.max(now, clock.firstIn + (goal + s.breakDeductMin) * 60000) : now + (goal > t.worked ? goal - t.worked + unpaid + pause : goal - t.worked) * 60000;
   return {
-    today, settings: s,
+    today, settings: s, breakLeft, breakTaken,
     plan: {
       perDay, extra, extraNow, needed, extraPerDay: needed == null ? null : needed - perDay,
       share, shareLeft: share - t.worked, leaveAt: reachedAt(share),
@@ -225,7 +229,7 @@ export function compute(days, settings, overrides, now) {
 }
 
 /** What today and the rest of the month look like if you leave at a given time, "HH:MM". */
-export function whatIf(r, now, time, breakMin = 0) {
+export function whatIf(r, now, time, breakMin = r.breakLeft) {
   const s = r.settings, { day, month } = r;
   const [h, m] = time.split(':').map(Number);
   const at = fromKey(r.today); at.setHours(h, m, 0, 0);

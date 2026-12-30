@@ -110,7 +110,7 @@ function render() {
     changed: `Keka sent data this extension can't read. Showing hours from ${when}.`,
   }[state.sync.state] || `Keka returned error ${state.sync.status}. Showing hours from ${when}.`);
 
-  const r = last = compute(state.data.days, s, state.overrides, now);
+  const r = last = compute(state.data.days, s, state.overrides, now, state.leavePlan);
   const { day, month } = r;
   $('dot').hidden = !day.clockedIn;
   put($('statusText'), day.clockedIn ? 'Clocked in, counting live' : !day.lastOut ? (day.worked ? 'Clocked out' : 'Not clocked in today') : day.left > 0 ? `Clocked out for ${hm((now - day.lastOut) / 60000)}` : `Clocked out at ${clockText(day.lastOut, s.timeFormat)}`);
@@ -124,7 +124,7 @@ function render() {
   } else {
     big($('dayLeft'), day.left);
     put($('dayTail'), tail(day.left > 0 ? 'left' : 'extra'));
-    put($('leaveLabel'), day.left <= 0 ? (day.clockedIn ? 'Complete since' : 'Complete') : day.clockedIn ? 'Leave at' : day.worked ? 'Return now, leave at' : 'Start now, leave at');
+    put($('leaveLabel'), day.left <= 0 ? (day.clockedIn ? 'Complete since' : 'Complete') : `${day.clockedIn ? 'Leave at' : day.worked ? 'Return now, leave at' : 'Start now, leave at'}${r.breakLeft >= 1 && s.countAs !== 'gross' ? `, with ${hm(Math.ceil(r.breakLeft - 1e-6))} break` : ''}`);
     put($('leave'), day.left <= 0 && !day.clockedIn ? '' : at);
   }
   bar($('dayBar'), day.worked, day.target, $('dayRing'));
@@ -234,20 +234,19 @@ function chart(r) {
 // "If I leave at": what a chosen leaving time means for today and for the rest of the month.
 const hhmm = t => { const d = new Date(t); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const upMinute = t => Math.ceil(t / 60000) * 60000;
-const planBreak = r => (state.leavePlan.date === r.today ? state.leavePlan.breakMin || 0 : 0);
 const savePlan = patch => {
-  state.leavePlan = { ...state.leavePlan, breakMin: planBreak(last), date: last.today, ...patch };
+  state.leavePlan = { ...state.leavePlan, breakMin: last.breakLeft, taken: last.breakTaken, date: last.today, ...patch };
   render();
   chrome.storage.local.set({ leavePlan: state.leavePlan });
 };
 function planner(r, now) {
-  const { day, month, settings: s } = r, f = s.timeFormat, away = planBreak(r);
+  const { day, month, settings: s } = r, f = s.timeFormat, away = Math.ceil(r.breakLeft - 1e-6);
   const time = state.leavePlan.time || hhmm(upMinute(day.left > 0 ? day.doneAt : now));
   if (document.activeElement !== $('planTime')) $('planTime').value = time;
   if (document.activeElement !== $('planBreak')) $('planBreak').value = away;
   $('planRemind').checked = !!state.leavePlan.remind;
   put($('remindLabel'), `Remind me ${s.notifyBeforeMin} min before`);
-  const w = whatIf(r, now, time, away), mine = hm(day.target);
+  const w = whatIf(r, now, time), mine = hm(day.target);
   put($('leaveHead'), `Leaving at ${clockText(w.at, f)}`);
   if (w.passed) {
     put($('wMain'), 'Already passed'); put($('wRest'), 'Pick a later time to see what it means for the month.');

@@ -2,8 +2,8 @@ import { DEFAULTS, compute, whatIf, monthKey, normalizeMonth, clockText, hm, fmt
 
 const KEKA = 'https://*.keka.com/*';
 const load = async () => {
-  const d = await chrome.storage.local.get(['settings', 'overrides', 'data']);
-  return { settings: { ...DEFAULTS, ...d.settings }, overrides: d.overrides || {}, data: d.data || null };
+  const d = await chrome.storage.local.get(['settings', 'overrides', 'data', 'leavePlan']);
+  return { settings: { ...DEFAULTS, ...d.settings }, overrides: d.overrides || {}, data: d.data || null, leavePlan: d.leavePlan };
 };
 
 let running = null;
@@ -51,10 +51,10 @@ async function doRefresh() {
 }
 
 async function tick() {
-  const { settings: s, overrides, data } = await load();
+  const { settings: s, overrides, data, leavePlan } = await load();
   const now = Date.now();
   if (!data) return chrome.action.setBadgeText({ text: '' });
-  const r = compute(data.days, s, overrides, now), { day, month } = r;
+  const r = compute(data.days, s, overrides, now, leavePlan), { day, month } = r;
   const colon = v => { const { h, m } = fmt(v); return `${h}:${String(m).padStart(2, '0')}`; };
   const text = {
     off: '',
@@ -72,7 +72,7 @@ async function tick() {
   });
 
   if (!day.clockedIn) return;
-  const { notified, leavePlan } = await chrome.storage.local.get(['notified', 'leavePlan']);
+  const { notified } = await chrome.storage.local.get('notified');
   const seen = notified?.date === r.today ? notified : { date: r.today };
   const notes = [];
   if (day.target > 0) {
