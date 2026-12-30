@@ -142,7 +142,7 @@ function render() {
   put($('monthName'), fromKey(r.today).toLocaleDateString('en', { month: 'long' }));
   big($('monthLeft'), month.left);
   put($('monthTail'), month.left > 0 ? 'left' : 'extra');
-  const n = month.daysLeft, { plan } = r, usual = hm(plan.perDay), extra = Math.round(plan.extra);
+  const n = month.daysLeft, { plan } = r, usual = hm(plan.perDay), extra = Math.round(plan.extraNow);
   put($('paceLabel'), month.left <= 0 ? 'Monthly target complete' : !n ? 'No working days left' : extra < 0 ? 'Spare this month' : 'Extra needed this month');
   put($('pace'), month.left <= 0 || !n ? '' : extra ? hm(Math.abs(extra)) : 'None');
 

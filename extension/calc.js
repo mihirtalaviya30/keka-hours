@@ -196,6 +196,8 @@ export function compute(days, settings, overrides, now) {
   const extra = target - before - aheadUnits * perDay;
   // Rounded up to a whole minute, so following the plan never falls short.
   const needed = pace == null ? null : Math.ceil(pace - 1e-6);
+  // Time worked today beyond a normal day comes off the extra straight away.
+  const extraNow = extra - Math.max(0, t.counted - perDay * t.unit);
   const share = needed == null ? 0 : needed * t.unit;
   const unpaid = clock.raw > 0 ? Math.max(0, s.breakDeductMin - clock.raw) : s.breakDeductMin;
   // Gross time keeps running from the first punch, even while clocked out.
@@ -204,7 +206,7 @@ export function compute(days, settings, overrides, now) {
   return {
     today, settings: s,
     plan: {
-      perDay, extra, needed, extraPerDay: needed == null ? null : needed - perDay,
+      perDay, extra, extraNow, needed, extraPerDay: needed == null ? null : needed - perDay,
       share, shareLeft: share - t.worked, leaveAt: reachedAt(share),
       endAverage: units ? (before + aheadUnits * perDay) / units : null,
     },
