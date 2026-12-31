@@ -10,7 +10,8 @@ let more = localStorage.getItem('more') === '1';
 let view = 'home', editing = null, gridSig = '', last = null;
 
 async function load() {
-  const d = await chrome.storage.local.get(['settings', 'overrides', 'data', 'sync', 'consent', 'leavePlan']);
+  const d = await chrome.storage.local.get(['settings', 'overrides', 'data', 'sync', 'consent', 'leavePlan', 'update']);
+  state.update = d.update && d.update !== chrome.runtime.getManifest().version ? d.update : null;
   state.leavePlan = d.leavePlan || {};
   state.settings = { ...DEFAULTS, ...d.settings };
   state.overrides = d.overrides || {};
@@ -101,6 +102,8 @@ function render() {
   $('numbers').hidden = !has;
   const problem = has && state.sync && state.sync.state !== 'ok';
   $('notice').hidden = !problem;
+  $('update').hidden = !state.update;
+  put($('updateText'), `Version ${state.update} is ready.`);
   if (!has) { put($('statusText'), 'Hours Left for Keka'); $('dot').hidden = true; $('ask').hidden = state.consent; $('waiting').hidden = !state.consent; return; }
   const ago = Math.floor((now - state.data.at) / 60000);
   const when = ago < 1 ? 'just now' : ago < 60 ? `${ago} min ago` : ago < 1440 ? `${Math.floor(ago / 60)}h ago` : `${Math.floor(ago / 1440)}d ago`;
@@ -266,6 +269,7 @@ $('planBreak').onfocus = e => e.target.select();
 $('planBreak').oninput = e => { if (/^\d{0,3}$/.test(e.target.value)) savePlan({ breakMin: +e.target.value }); };
 $('planBreak').onblur = () => setTimeout(render);
 $('planRemind').onchange = e => savePlan({ remind: e.target.checked, time: $('planTime').value });
+$('updateNow').onclick = () => chrome.runtime.reload();
 $('moreBtn').onclick = () => { more = !more; localStorage.setItem('more', more ? '1' : '0'); render(); };
 for (const b of $('tabs').children) b.onclick = () => { tab = b.dataset.tab; localStorage.setItem('tab', tab); render(); };
 $('tabs').onkeydown = e => {

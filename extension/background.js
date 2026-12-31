@@ -120,7 +120,23 @@ chrome.alarms.onAlarm.addListener(async a => {
   if (a.name === 'tick') await loadNewVersion();
 });
 chrome.runtime.onStartup.addListener(async () => { await schedule(); await refresh(); });
-chrome.runtime.onInstalled.addListener(async () => {
+// Updates from the Chrome Web Store: say when one is ready, and when it is in place. Clicking the first one installs it.
+const updateNote = (title, message) => chrome.notifications.create('update', { type: 'basic', iconUrl: chrome.runtime.getURL('icons/128.png'), title, message });
+chrome.runtime.onUpdateAvailable.addListener(async ({ version }) => {
+  await chrome.storage.local.set({ update: version });
+  updateNote('New version ready', `Click to update Hours Left for Keka to ${version}. Your settings stay.`);
+});
+chrome.notifications.onClicked.addListener(async id => {
+  if (id !== 'update') return;
+  const { update } = await chrome.storage.local.get('update');
+  if (update && update !== chrome.runtime.getManifest().version) chrome.runtime.reload();
+  else chrome.notifications.clear(id);
+});
+
+chrome.runtime.onInstalled.addListener(async ({ reason, previousVersion }) => {
+  const { version } = chrome.runtime.getManifest();
+  await chrome.storage.local.remove('update');
+  if (reason === 'update' && previousVersion !== version) updateNote('Updated', `Hours Left for Keka is now version ${version}.`);
   await schedule();
   // Keka tabs that were already open do not have the content script yet.
   for (const tab of await chrome.tabs.query({ url: KEKA })) {

@@ -21,7 +21,7 @@ button:hover{background:var(--fill)}
 .link{border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}.link:hover{background:none}
 .primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}.primary:hover{background:var(--accent);filter:brightness(1.08)}
 .danger{color:var(--warn)}
-#notice{margin:10px 18px;padding-left:10px;border-left:3px solid var(--warn)}
+#notice,#update{margin:10px 18px;padding-left:10px;border-left:3px solid var(--warn)}#update{border-color:var(--accent)}
 #empty{padding:18px 18px 28px}#empty p{margin:6px 0 12px;color:var(--soft)}
 .lead{display:grid;grid-template-columns:1fr 1fr;background:var(--band);color:var(--band-ink);padding:2px 0 12px}
 .lead section{padding:0 18px}.lead section+section{border-left:1px solid var(--band-line)}
@@ -65,7 +65,7 @@ fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:9px 0}leg
 #wd{clear:both;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 #wd button{padding:4px 0;font-size:13px}#wd [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
 .hint{color:var(--soft);margin:8px 0 0}.actions{display:flex;align-items:center;gap:12px;margin-top:16px}.actions .link{margin-left:auto}
-#notice:not([hidden])~#numbers .lead{padding-top:14px}
+:is(#notice,#update):not([hidden])~#numbers .lead{padding-top:14px}
 #status{display:flex;align-items:center;gap:7px}#dot{width:7px;height:7px;border-radius:50%;background:#6CCFA2}
 #tabs{display:flex;padding:0 18px;gap:22px;border-bottom:1px solid var(--line)}
 #tabs button{border:0;border-radius:0;padding:9px 0 7px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}#tabs button:hover{background:none;color:var(--ink)}
@@ -111,7 +111,7 @@ input[type=color]{width:52px;height:30px;padding:3px!important;cursor:pointer}
 :root:not([data-design=classic]) :is(.bar.full i){background:var(--good)}
 :root:not([data-design=classic]) .chip{border-radius:14px}
 :root:not([data-design=classic]) .opts{margin:7px 0 6px;padding-bottom:9px}
-:root:not([data-design=classic]) #notice{margin:6px 14px 10px}
+:root:not([data-design=classic]) :is(#notice,#update){margin:6px 14px 10px}
 
 /* Rings */
 :root[data-design=rings] .lead section{background:var(--card);border-radius:18px;padding:10px 10px 11px;text-align:center}
