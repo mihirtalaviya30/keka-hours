@@ -1,0 +1,17 @@
+name: Suggest an idea
+description: Something that would make the extension more useful
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help?
+      description: The main screen is kept simple on purpose, so say where it should go.
+    validations:
+      required: true

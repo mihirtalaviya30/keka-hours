@@ -1,0 +1,33 @@
+name: Something is wrong
+description: Report a number that doesn't match Keka, or something that doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "This page is public. Please don't share your name, company, Keka address, sign-in details or real attendance."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      placeholder: "The popup shows 6h 10m worked, but Keka shows 6h 40m."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: Include punch times if hours are wrong. You can change them to made-up times that show the same problem.
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown at chrome://extensions
+      placeholder: 2.6.0
+    validations:
+      required: true
