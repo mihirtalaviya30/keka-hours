@@ -38,3 +38,11 @@ It reads only your own attendance, using the Keka session you are already signed
 ## Please note
 
 This is an independent project. It is not affiliated with or endorsed by Keka. It uses the data behind Keka's own attendance page, so a change by Keka can stop it working. Treat Keka as the final record of your hours.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems [privately](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE). The IBM Plex Sans font files have [their own licence](extension/fonts/OFL.txt).

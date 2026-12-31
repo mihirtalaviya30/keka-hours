@@ -1,0 +1,12 @@
+{
+  "name": "keka-hours",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/calc.test.mjs",
+    "check": "node tools/check.mjs",
+    "build": "node tools/build.mjs"
+  }
+}
