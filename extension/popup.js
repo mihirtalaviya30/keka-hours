@@ -72,6 +72,7 @@ function big(el, min) {
   const f = fmt(min), parts = f.h ? [[f.h, 'h'], [f.m, 'm']] : [[f.m, 'm']], sig = parts.flat().join('');
   if (el.dataset.sig === sig) return;
   el.dataset.sig = sig;
+  el.classList.toggle('long', f.h > 99);
   el.replaceChildren(...parts.flatMap(([n, u]) => {
     const b = document.createElement('b'), s = document.createElement('small');
     b.textContent = n; s.textContent = u;
@@ -250,9 +251,8 @@ function planner(r, now) {
   $('planRemind').checked = !!state.leavePlan.remind;
   put($('remindLabel'), `Remind me ${s.notifyBeforeMin} min before`);
   const w = whatIf(r, now, time), mine = hm(day.target);
-  put($('leaveHead'), `Leaving at ${clockText(w.at, f)}`);
   if (w.passed) {
-    put($('wMain'), 'Already passed'); put($('wRest'), 'Pick a later time to see what it means for the month.');
+    put($('wMain'), 'Already passed'); put($('wRest'), '');
     put($('wDiff'), `You have ${hm(day.worked)} so far. Pick a later time.`); $('wDiff').className = ''; return;
   }
   put($('wMain'), `${hm(w.worked)} today`);

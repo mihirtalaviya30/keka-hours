@@ -49,7 +49,7 @@
       </section>
     </div>
     <section id="simple">
-      <div class="q"><label for="planTime">If I leave at</label><input type="time" id="planTime"><strong id="wMain"></strong><p id="wDiff"></p></div>
+      <div class="q"><label for="planTime">If I leave at</label><input type="time" id="planTime"><strong id="wMain"></strong><p id="wDiff"></p><p id="wRest"></p></div>
       <div class="q"><span id="avgLabel">To average</span><span class="time" id="avg"><input id="avgH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, hours">h <input id="avgM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Average I want, minutes">m</span><strong id="bMain"></strong><p id="bSub"></p></div>
     </section>
     <button id="moreBtn" aria-expanded="false" aria-controls="more"></button>
@@ -57,8 +57,6 @@
     <div id="tabs" role="tablist"><button role="tab" data-tab="today" aria-controls="tabToday">Today</button><button role="tab" data-tab="month" aria-controls="tabMonth">Month</button><button role="tab" data-tab="calendar" aria-controls="calendar">Calendar</button></div>
     <section id="tabToday" role="tabpanel">
       <dl class="pair"><div><dt>Worked</dt><dd id="dayWorked"></dd></div><div><dt>Clocked in</dt><dd id="dayIn"></dd></div><div><dt>Break</dt><dd id="dayBreak"></dd></div><div><dt>Target <button class="link" id="targetReset" title="Go back to the target from Settings" hidden>Reset</button></dt><dd class="time" id="target"><input id="targetH" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, hours">h <input id="targetM" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Today's target, minutes">m</dd></div></dl>
-      <p class="lead2" id="leaveHead"></p>
-      <p id="wRest"></p>
       <div class="opts"><label>Break still to take <input id="planBreak" inputmode="numeric" maxlength="3" autocomplete="off"> min</label><label><input type="checkbox" id="planRemind"> <span id="remindLabel"></span></label></div>
     </section>
     <section id="tabMonth" role="tabpanel">
